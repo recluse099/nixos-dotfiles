@@ -77,6 +77,34 @@
         coqtail_noimap = 1;
       };
       enableLuaLoader = true;
+      autocmds = [
+        {
+          desc = "Enable lean.nvim only inside projects whose flake.nix declares Lean";
+          event = [ "FileType" ];
+          pattern = [ "lean" ];
+          callback = lib.generators.mkLuaInline ''
+            function(args)
+              local bufname = vim.api.nvim_buf_get_name(args.buf)
+              if bufname == "" then
+                return
+              end
+              local flake = vim.fs.find("flake.nix", { path = vim.fs.dirname(bufname), upward = true })[1]
+              if not flake then
+                return
+              end
+              local f = io.open(flake, "r")
+              if not f then
+                return
+              end
+              local content = f:read("*a")
+              f:close()
+              if content:lower():find("lean") then
+                require("lean").setup({})
+              end
+            end
+          '';
+        }
+      ];
       statusline.lualine = {
         enable = true;
         # activeSection.b was removed upstream (nvf now warns "no longer has
@@ -184,6 +212,10 @@
         "knap" = {
           package = pkgs.vimPlugins.knap;
           ft = [ "tex" ];
+        };
+        "lean.nvim" = {
+          package = pkgs.vimPlugins.lean-nvim;
+          ft = [ "lean" ];
         };
         /*
           "vimtex" = {
