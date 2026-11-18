@@ -39,6 +39,20 @@ in
 
   services.fwupd.enable = true;
 
+  # Without this, hibernate's default image_size preallocation (~2/5 of
+  # usable RAM) leaves too little free memory for the write path's own
+  # GFP_NOIO bio/slab allocations, which can fail outright under swap
+  # pressure (hit 2026-11-18: WARN_ON at kernel/power/swap.c write_page,
+  # "Failed to put system to sleep: No space left on device", followed by
+  # an amdgpu suspend/resume hang requiring a hard power-off). 0 makes the
+  # kernel minimize the preallocated image size instead, maximizing free
+  # memory during the write. Unlike hosts/laptop's swapdevices-conf.nix,
+  # this machine has no zram swap to coordinate around, so just this one
+  # tmpfiles rule is pulled in rather than that whole module.
+  systemd.tmpfiles.rules = [
+    "w /sys/power/image_size - - - - 0"
+  ];
+
   # Disable the X11 windowing system.
   services.xserver.enable = false;
 
