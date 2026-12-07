@@ -150,6 +150,10 @@
           path = ./templates/lean;
           description = "Lean 4 project with elan devShell + direnv";
         };
+        rocq = {
+          path = ./templates/rocq;
+          description = "Rocq/Coq project with Stdlib + stdpp devShell, _CoqProject + Makefile, and direnv";
+        };
       };
     };
 }
