@@ -54,6 +54,8 @@
             # binary from that switch instead of the preset's nixpkgs one.
             cmd = lib.mkForce [ "/home/recluse/.opam/5.2.0+ox/bin/ocamllsp" ];
           };
+          "markdown-oxide".root_markers = lib.mkForce [ ];
+          "marksman".root_markers = lib.mkForce [ ];
           nixd.autoArchive = true;
         };
       };
@@ -230,6 +232,12 @@
         coqPackages.stdlib
         coqPackages.coq-lsp
         ocamlformat
+        ripgrep
+        fd
+        imagemagick
+        ghostscript
+        mermaid-cli
+        lazygit
       ];
     };
   };
