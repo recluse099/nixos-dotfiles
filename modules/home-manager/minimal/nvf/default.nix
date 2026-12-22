@@ -81,6 +81,23 @@
       enableLuaLoader = true;
       autocmds = [
         {
+          desc = ''
+            Re-run vim.lsp.enable() on VimEnter so LSPs attach to buffers
+            given on the command line (e.g. `nvim file.md`). Those buffers'
+            FileType event fires before init.lua finishes calling
+            vim.lsp.enable() in the first place, so the initial call never
+            sees them; vim.lsp.enable() itself only auto-starts clients for
+            already-loaded buffers when called after VimEnter/FileType has
+            fired, which re-running it here satisfies.
+          '';
+          event = [ "VimEnter" ];
+          callback = lib.generators.mkLuaInline ''
+            function()
+              vim.lsp.enable(vim.tbl_keys(vim.lsp._enabled_configs or {}))
+            end
+          '';
+        }
+        {
           desc = "Enable lean.nvim only inside projects whose flake.nix declares Lean";
           event = [ "FileType" ];
           pattern = [ "lean" ];
