@@ -18,7 +18,7 @@
     action = ":q!<CR>";
   }
   {
-    key = "<leader>x";
+    key = "<leader>xx";
     mode = "n";
     action = ":x<CR>";
   }
